@@ -6,6 +6,7 @@ import { unclaimedDays } from "@/lib/lost-found/format";
 import { ItemDetail } from "./ItemDetail";
 import { ReportForm } from "./ReportForm";
 import { Sheet } from "./Sheet";
+import { StatsView } from "./StatsView";
 import { TagCard } from "./TagCard";
 import { ITEM_COLUMNS, type Item, type Kind, type Lists, type Me, type ReplyMeta } from "./types";
 
@@ -16,11 +17,12 @@ const TABS = [
   ["found", "Found"],
   ["returned", "Returned"],
   ["mine", "My posts"],
+  ["stats", "Stats"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
 type Route =
-  | { view: "board" | "mine" }
+  | { view: "board" | "mine" | "stats" }
   | { view: "new"; kind: Kind }
   | { view: "item" | "edit"; ticket: string };
 
@@ -31,6 +33,7 @@ function parseRoute(path: string, kindParam: string | null): Route {
   if ((m = /^\/item\/([^/]+)\/?$/.exec(rest))) return { view: "item", ticket: decodeURIComponent(m[1]).toUpperCase() };
   if (/^\/new\/?$/.test(rest)) return { view: "new", kind: kindParam === "found" ? "found" : "lost" };
   if (/^\/mine\/?$/.test(rest)) return { view: "mine" };
+  if (/^\/stats\/?$/.test(rest)) return { view: "stats" };
   return { view: "board" };
 }
 
@@ -61,7 +64,7 @@ export function LostFoundApp({ me, lists }: { me: Me; lists: Lists }) {
   const [toastMsg, setToastMsg] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const [tab, setTab] = useState<Tab>(route.view === "mine" ? "mine" : "open");
+  const [tab, setTab] = useState<Tab>(route.view === "mine" ? "mine" : route.view === "stats" ? "stats" : "open");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [loc, setLoc] = useState("");
@@ -149,10 +152,10 @@ export function LostFoundApp({ me, lists }: { me: Me; lists: Lists }) {
     };
   }, [sb, load]);
 
-  // Keep the tab in step with /lost-found/mine.
+  // Keep the tab in step with /lost-found/mine and /lost-found/stats.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (route.view === "mine") setTab("mine");
+    if (route.view === "mine" || route.view === "stats") setTab(route.view);
   }, [route.view]);
 
   // Item opened by link that isn't in the open/returned list (e.g. a moderator viewing a removed post).
@@ -180,7 +183,7 @@ export function LostFoundApp({ me, lists }: { me: Me; lists: Lists }) {
   const all = useMemo(() => items ?? [], [items]);
   const current = routeTicket ? inList ?? (extra?.ticket === routeTicket ? extra : null) : null;
 
-  const baseUrl = tab === "mine" ? BASE + "/mine" : BASE;
+  const baseUrl = tab === "mine" ? BASE + "/mine" : tab === "stats" ? BASE + "/stats" : BASE;
   const closeSheet = useCallback(() => go(baseUrl), [baseUrl]);
   const openItem = useCallback((ticket: string) => go(`${BASE}/item/${ticket}`), []);
 
@@ -360,16 +363,16 @@ export function LostFoundApp({ me, lists }: { me: Me; lists: Lists }) {
               aria-pressed={tab === k}
               onClick={() => {
                 setTab(k);
-                if (k === "mine") go(BASE + "/mine");
-                else if (pathname.startsWith(BASE + "/mine")) go(BASE);
+                if (k === "mine" || k === "stats") go(`${BASE}/${k}`);
+                else if (pathname.startsWith(BASE + "/mine") || pathname.startsWith(BASE + "/stats")) go(BASE);
               }}
             >
               {label}
-              {loaded ? <span className="count">{counts[k]}</span> : null}
+              {loaded && k !== "stats" ? <span className="count">{counts[k]}</span> : null}
             </button>
           ))}
         </div>
-        <div className="row">
+        <div className="row" hidden={tab === "stats"}>
           <input
             className="input search"
             type="search"
@@ -398,6 +401,8 @@ export function LostFoundApp({ me, lists }: { me: Me; lists: Lists }) {
           <div className="notice">{loadError}</div>
         ) : !loaded ? (
           <div className="notice">Loading the board…</div>
+        ) : tab === "stats" ? (
+          <StatsView items={all} />
         ) : !all.length ? (
           <div className="empty">
             <div>
