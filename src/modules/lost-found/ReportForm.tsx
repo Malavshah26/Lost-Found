@@ -236,8 +236,8 @@ export function ReportForm({
 
       <div className="field">
         <label htmlFor="fContact">How to reach you</label>
-        <input id="fContact" className="input" maxLength={80} placeholder="Phone / WhatsApp, or hostel room" value={v.contact} onChange={set("contact")} />
-        <span className="hint">Everyone signed in can see this.</span>
+        <input id="fContact" className="input" maxLength={80} placeholder="e.g. 98765 43210, or hostel room" value={v.contact} onChange={set("contact")} />
+        <span className="hint">Add your phone number and people can WhatsApp or call you in one tap. Everyone signed in can see this.</span>
       </div>
 
       <div className="err" role="alert">

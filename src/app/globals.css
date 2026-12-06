@@ -100,6 +100,8 @@
   .btn.ghost { background: transparent; }
   .btn.danger { color: var(--lost); border-color: var(--lost); background: transparent; }
   .btn.small { min-height: 34px; padding: 6px 12px; font-size: 14px; }
+  .btn.wa { background: #1F8F4E; border-color: #1F8F4E; color: #fff; }
+  .btn.wa:hover { background: #1F8F4E; filter: brightness(1.08); }
   .btn[disabled] { opacity: .5; cursor: not-allowed; }
 
   .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }

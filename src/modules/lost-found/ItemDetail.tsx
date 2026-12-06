@@ -3,16 +3,29 @@ import { useEffect, useRef, useState } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { ago, fmtDate } from "@/lib/lost-found/format";
 import { matchesFor } from "@/lib/lost-found/matching";
+import { findPhone, whatsappLink } from "@/lib/lost-found/phone";
 import { addReply, deleteItem, moderatorRemoveItem, moderatorRemoveReply, setItemStatus, withdrawReply } from "./actions";
 import { ItemArt } from "./ItemArt";
 import { statusLabel } from "./TagCard";
 import { REPLY_COLUMNS, type Item, type Me, type Reply } from "./types";
 
-function CopyBox({ text, onCopied }: { text: string; onCopied: (msg: string) => void }) {
+/** Contact text with Copy, plus one-tap WhatsApp and Call buttons when it holds a phone number. */
+function CopyBox({ text, message, onCopied }: { text: string; message: string; onCopied: (msg: string) => void }) {
   const code = useRef<HTMLElement>(null);
+  const phone = findPhone(text);
   return (
     <div className="contact">
       <code ref={code}>{text}</code>
+      {phone ? (
+        <>
+          <a className="btn small wa" href={whatsappLink(phone, message)} target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+          <a className="btn small" href={"tel:" + phone.tel}>
+            Call
+          </a>
+        </>
+      ) : null}
       <button
         className="btn small"
         type="button"
@@ -171,7 +184,11 @@ export function ItemDetail({
 
       <div className="box">
         <h3>{it.kind === "lost" ? "Contact the owner" : "Contact the finder"}</h3>
-        <CopyBox text={it.contact} onCopied={toast} />
+        <CopyBox
+          text={it.contact}
+          message={`Hi! I saw your post ${it.ticket} (${it.title}) on IIMK Lost & Found.`}
+          onCopied={toast}
+        />
         {it.kind === "found" && it.verify_question ? <div className="hint">Finder will check: {it.verify_question}</div> : null}
       </div>
 
@@ -259,7 +276,9 @@ export function ItemDetail({
                 <b>{who(r.author_id)}</b> · {r.type === "mine" ? "says it's theirs" : "has found or seen it"} · {ago(r.created_at)}
               </div>
               <p>{r.note}</p>
-              {r.contact ? <CopyBox text={r.contact} onCopied={toast} /> : null}
+              {r.contact ? (
+                <CopyBox text={r.contact} message={`Hi! About your reply on ${it.ticket} (${it.title}) on IIMK Lost & Found.`} onCopied={toast} />
+              ) : null}
               {r.author_id === me.id || isMod ? (
                 <div>
                   <button
@@ -325,7 +344,7 @@ export function ItemDetail({
             </div>
             <div className="field">
               <label htmlFor="rContact">How to reach you</label>
-              <input id="rContact" className="input" maxLength={80} placeholder="Phone / WhatsApp, or hostel room" value={rcontact} onChange={(e) => setRcontact(e.target.value)} />
+              <input id="rContact" className="input" maxLength={80} placeholder="e.g. 98765 43210, or hostel room" value={rcontact} onChange={(e) => setRcontact(e.target.value)} />
             </div>
             <div className="err" role="alert">
               {rerr}
