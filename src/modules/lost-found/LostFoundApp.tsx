@@ -409,6 +409,7 @@ export function LostFoundApp({ me, lists }: { me: Me; lists: Lists }) {
             </div>
             <TagCard
               example
+              photoUrl={null}
               it={{
                 ticket: "LF-EXAMP",
                 kind: "found",

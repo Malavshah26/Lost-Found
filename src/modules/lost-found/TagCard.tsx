@@ -1,5 +1,6 @@
 "use client";
 import { ago, fmtDate, unclaimedDays } from "@/lib/lost-found/format";
+import { ItemArt } from "./ItemArt";
 import type { Item } from "./types";
 
 type CardItem = Pick<
@@ -24,6 +25,7 @@ export function TagCard({
   onOpen,
 }: {
   it: CardItem;
+  /** Signed photo URL. undefined = the post has a photo that is still loading; null = no photo. */
   photoUrl?: string | null;
   replies?: number;
   fresh?: number;
@@ -41,10 +43,19 @@ export function TagCard({
           <span className="hole" aria-hidden="true" />
         </span>
       </div>
-      {photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="ph" src={photoUrl} alt="" loading="lazy" />
-      ) : null}
+      <div className="media">
+        {photoUrl ? (
+          <>
+            {/* The same photo, blurred, fills the frame behind the whole photo, so every card is the same size without dark bars. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="ph-fill" src={photoUrl} alt="" aria-hidden="true" loading="lazy" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="ph" src={photoUrl} alt="" loading="lazy" />
+          </>
+        ) : photoUrl === null ? (
+          <ItemArt category={it.category} kind={it.kind} />
+        ) : null}
+      </div>
       <div className="body">
         <h3>{it.title}</h3>
         <div className="meta">

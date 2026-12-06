@@ -4,6 +4,7 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import { ago, fmtDate } from "@/lib/lost-found/format";
 import { matchesFor } from "@/lib/lost-found/matching";
 import { addReply, deleteItem, moderatorRemoveItem, moderatorRemoveReply, setItemStatus, withdrawReply } from "./actions";
+import { ItemArt } from "./ItemArt";
 import { statusLabel } from "./TagCard";
 import { REPLY_COLUMNS, type Item, type Me, type Reply } from "./types";
 
@@ -127,6 +128,10 @@ export function ItemDetail({
       {photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="d-photo" src={photoUrl} alt={"Photo of " + it.title} />
+      ) : !it.photo_path ? (
+        <div className="d-art">
+          <ItemArt category={it.category} kind={it.kind} />
+        </div>
       ) : null}
       {it.description ? <p className="d-desc">{it.description}</p> : null}
 
